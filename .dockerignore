@@ -1,0 +1,5 @@
+*
+!migrations
+!src
+!bun.lock
+!package.json

@@ -1,0 +1,53 @@
+# The API, the database and the storage are open on this computer only
+
+services:
+  api:
+    build: .
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-mysql://root@db:3306/shop}
+      PHOTO_BUCKET: ${PHOTO_BUCKET:-photos}
+      FIREBASE_KEY: ${FIREBASE_KEY:-}
+      STORAGE_URL: http://storage:4443
+      TRUST_PROXY: ${TRUST_PROXY:-}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:9.7.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: shop
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # With an address, because the image first starts a server that only works without one
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      start_period: 60s
+      start_interval: 1s
+    restart: unless-stopped
+
+  # Stands in for Firebase Storage. Each folder in /storage is a bucket.
+  storage:
+    image: fsouza/fake-gcs-server:1.56.1
+    command: ["-scheme", "http"]
+    ports:
+      - "127.0.0.1:4443:4443"
+    volumes:
+      - photos:/storage/photos
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4443/_internal/healthcheck"]
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  photos:
