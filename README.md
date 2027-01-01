@@ -177,6 +177,8 @@ test/smoke.ts     Uses the running API like a visitor does
 The tests use a real MySQL, with databases of their own, and the server that stands in for Firebase
 Storage. CI also builds the image, starts it, signs up, and adds a product with a photo.
 
+MySQL stays on version 9.7, which is the LTS version.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
